@@ -1,0 +1,188 @@
+[
+ {
+  "name": "Open Ground",
+  "par": 3,
+  "units": [
+   {
+    "type": "beacon",
+    "x": 6,
+    "y": 3,
+    "dir": 0
+   }
+  ]
+ },
+ {
+  "name": "Partition",
+  "par": 6,
+  "units": [
+   {
+    "type": "beacon",
+    "x": 1,
+    "y": 1,
+    "dir": 0
+   },
+   {
+    "type": "beacon",
+    "x": 8,
+    "y": 1,
+    "dir": 0
+   }
+  ]
+ },
+ {
+  "name": "Four Corners",
+  "par": 6,
+  "units": [
+   {
+    "type": "beacon",
+    "x": 3,
+    "y": 3,
+    "dir": 0
+   },
+   {
+    "type": "beacon",
+    "x": 11,
+    "y": 3,
+    "dir": 0
+   }
+  ]
+ },
+ {
+  "name": "Live Floor",
+  "par": 4,
+  "units": [
+   {
+    "type": "directional",
+    "x": 5,
+    "y": 1,
+    "dir": 1
+   }
+  ]
+ },
+ {
+  "name": "Two Bays",
+  "par": 8,
+  "units": [
+   {
+    "type": "directional",
+    "x": 3,
+    "y": 1,
+    "dir": 1
+   },
+   {
+    "type": "directional",
+    "x": 10,
+    "y": 1,
+    "dir": 1
+   }
+  ]
+ },
+ {
+  "name": "Dead Zone",
+  "par": 9,
+  "units": [
+   {
+    "type": "repeater",
+    "x": 1,
+    "y": 1,
+    "dir": 0
+   },
+   {
+    "type": "directional",
+    "x": 3,
+    "y": 4,
+    "dir": 0
+   }
+  ]
+ },
+ {
+  "name": "Relay Chain",
+  "par": 17,
+  "units": [
+   {
+    "type": "beacon",
+    "x": 16,
+    "y": 4,
+    "dir": 0
+   },
+   {
+    "type": "directional",
+    "x": 14,
+    "y": 3,
+    "dir": 2
+   },
+   {
+    "type": "repeater",
+    "x": 15,
+    "y": 6,
+    "dir": 0
+   },
+   {
+    "type": "repeater",
+    "x": 16,
+    "y": 6,
+    "dir": 0
+   }
+  ]
+ },
+ {
+  "name": "Crosstalk",
+  "par": 8,
+  "units": [
+   {
+    "type": "directional",
+    "x": 9,
+    "y": 1,
+    "dir": 2
+   },
+   {
+    "type": "directional",
+    "x": 10,
+    "y": 3,
+    "dir": 0
+   }
+  ]
+ },
+ {
+  "name": "The Yard",
+  "par": 9,
+  "units": [
+   {
+    "type": "repeater",
+    "x": 3,
+    "y": 4,
+    "dir": 0
+   },
+   {
+    "type": "directional",
+    "x": 8,
+    "y": 4,
+    "dir": 0
+   }
+  ]
+ },
+ {
+  "name": "Full Survey",
+  "par": 10,
+  "units": [
+   {
+    "type": "beacon",
+    "x": 23,
+    "y": 3,
+    "dir": 0
+   },
+   {
+    "type": "beacon",
+    "x": 24,
+    "y": 6,
+    "dir": 0
+   },
+   {
+    "type": "directional",
+    "x": 17,
+    "y": 4,
+    "dir": 2
+   }
+  ]
+ }
+]

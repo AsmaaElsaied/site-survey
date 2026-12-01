@@ -1,0 +1,52 @@
+[
+ {
+  "name": "Open Ground",
+  "par": 3,
+  "budget": 8
+ },
+ {
+  "name": "Partition",
+  "par": 6,
+  "budget": 11
+ },
+ {
+  "name": "Four Corners",
+  "par": 6,
+  "budget": 11
+ },
+ {
+  "name": "Live Floor",
+  "par": 4,
+  "budget": 9
+ },
+ {
+  "name": "Two Bays",
+  "par": 8,
+  "budget": 13
+ },
+ {
+  "name": "Dead Zone",
+  "par": 9,
+  "budget": 14
+ },
+ {
+  "name": "Crosstalk",
+  "par": 8,
+  "budget": 13
+ },
+ {
+  "name": "The Yard",
+  "par": 9,
+  "budget": 14
+ },
+ {
+  "name": "Full Survey",
+  "par": 10,
+  "budget": 15
+ },
+ {
+  "name": "Relay Chain",
+  "par": 17,
+  "budget": 22
+ }
+]

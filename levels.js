@@ -1,0 +1,137 @@
+// Site Survey — level data
+// '#' wall (blocks signal)   '.' open, you may mount here
+// 'x' open, signal passes, but you may NOT mount here (live work area)
+// 'o' zone that must receive signal
+const LEVELS = [
+  { name:"Open Ground", teach:"beacon",
+    brief:"Mount a beacon so both zones receive signal. Click an open tile to place.",
+    map:[
+      "##############",
+      "#............#",
+      "#............#",
+      "#...o....o...#",
+      "#............#",
+      "#............#",
+      "##############" ] },
+
+  { name:"Partition", teach:"los",
+    brief:"Signal does not pass through walls. Survey both halves.",
+    map:[
+      "##############",
+      "#.....##.....#",
+      "#.....##.....#",
+      "#..o..##..o..#",
+      "#.....##.....#",
+      "#.....##.....#",
+      "##############" ] },
+
+  { name:"Four Corners", teach:null,
+    brief:"Four zones, one budget. Find the placements that do double duty.",
+    map:[
+      "###############",
+      "#..o.......o..#",
+      "#.............#",
+      "#.....###.....#",
+      "#.....###.....#",
+      "#.............#",
+      "#..o.......o..#",
+      "###############" ] },
+
+  { name:"Live Floor", teach:"directional",
+    brief:"You cannot mount inside an active work area. Reach in from the gantry.",
+    map:[
+      "################",
+      "#..............#",
+      "#.xxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxx.#",
+      "#.xxxxxxoxxxxx.#",
+      "#.xxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxx.#",
+      "#..............#",
+      "################" ] },
+
+  { name:"Two Bays", teach:null,
+    brief:"Two work areas. No single cone reaches both.",
+    map:[
+      "####################",
+      "#..................#",
+      "#.xxxxxxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxxxxxx.#",
+      "#.xxxxoxxxxxxoxxxx.#",
+      "#.xxxxxxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxxxxxx.#",
+      "#..................#",
+      "####################" ] },
+
+  { name:"Dead Zone", teach:"repeater",
+    brief:"Out of reach for any single unit. A repeater extends what you already have.",
+    map:[
+      "#######################",
+      "#...#xxxxxxxxxxxxxxxxx#",
+      "#...#xxxxxxxxxxxxxxxxx#",
+      "#...#xxxxxxxxxxxxxxxxx#",
+      "#...xxxxxxxoxxxxxxxxxx#",
+      "#...#xxxxxxxxxxxxxxxxx#",
+      "#...#xxxxxxxxxxxxxxxxx#",
+      "#...#xxxxxxxxxxxxxxxxx#",
+      "#######################" ] },
+
+  { name:"Crosstalk", teach:"interference",
+    brief:"Units on neighbouring tiles jam each other. One narrow gantry, two bays.",
+    map:[
+      "####################",
+      "#xxxxxxxx..xxxxxxxx#",
+      "#xxxxxxxx..xxxxxxxx#",
+      "#xxxxxxxx..xxxxxxxx#",
+      "#xxxoxxxx..xxxxoxxx#",
+      "#xxxxxxxx..xxxxxxxx#",
+      "#xxxxxxxx..xxxxxxxx#",
+      "####################" ] },
+
+  { name:"The Yard", teach:null,
+    brief:"Mixed ground. Pick the right unit for each bay.",
+    map:[
+      "##########################",
+      "#.......#xxxxxxxxxxxxxxxx#",
+      "#..o....#xxxxxxxxxxxxxxxx#",
+      "#.......#xxxxxxxxxxxxxxxx#",
+      "#........xxxxxxxoxxxxxxxx#",
+      "#.......#xxxxxxxxxxxxxxxx#",
+      "#..o....#xxxxxxxxxxxxxxxx#",
+      "#.......#xxxxxxxxxxxxxxxx#",
+      "##########################" ] },
+
+  { name:"Full Survey", teach:null,
+    brief:"Final site. Every zone, one budget.",
+    map:[
+      "##############################",
+      "#....#xxxxxxxxxx#............#",
+      "#....#xxxxxxxxxx#....o.......#",
+      "#....#xxxxxxxxxx#............#",
+      "#....xxxxxxoxxxxx............#",
+      "#....#xxxxxxxxxx#.....####...#",
+      "#....#xxxxxxxxxx#.....#o.#...#",
+      "#....#xxxxxxxxxx#.....####...#",
+      "#....#xxxxxxxxxx#............#",
+      "##############################" ] },
+
+  { name:"Relay Chain", teach:null,
+    brief:"One gantry, two far bays. Stack repeaters to push the signal out.",
+    map:[
+      "#############################",
+      "#xxxxxxxxxxxx#...#xxxxxxxxxx#",
+      "#xxxxxxxxxxxx#...#xxxxxxxxxx#",
+      "#xxxxxxxxxxxxx...xxxxxxxxxxx#",
+      "#xxxxoxxxxxxxx...xxxxxoxxxxx#",
+      "#xxxxxxxxxxxxx...xxxxxxxxxxx#",
+      "#xxxxxxxxxxxx#...#xxxxxxxxxx#",
+      "#xxxxxxxxxxxx#...#xxxxxxxxxx#",
+      "#############################" ] },
+];
+if (typeof module !== 'undefined') module.exports = { LEVELS };

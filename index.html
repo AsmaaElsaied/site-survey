@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site Survey</title>
+<meta name="description" content="A signal-coverage puzzle game. Place IoT sensors across a construction site to survey every zone within budget.">
+<style>
+:root{
+  --bg:#060a11; --panel:#0d1420; --panel2:#111a29; --line:#1e2b41;
+  --ink:#e8eefc; --dim:#8da2c4;
+  --amber:#fbbf24; --green:#34d399; --blue:#60a5fa; --purple:#c084fc; --red:#f87171;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+a{color:var(--blue)}
+header{
+  border-bottom:1px solid var(--line); padding:14px 20px;
+  display:flex; align-items:baseline; gap:14px; flex-wrap:wrap;
+}
+header h1{margin:0; font-size:17px; letter-spacing:.14em; text-transform:uppercase; font-weight:700}
+header .sub{color:var(--dim); font-size:12.5px}
+header .sp{flex:1}
+button{font:inherit; color:inherit; cursor:pointer; background:none; border:none}
+.ghost{
+  border:1px solid var(--line); background:var(--panel); border-radius:7px;
+  padding:6px 12px; font-size:12.5px; color:var(--dim);
+}
+.ghost:hover{border-color:#2f4a74; color:var(--ink); background:var(--panel2)}
+main{display:flex; gap:18px; padding:18px 20px 40px; align-items:flex-start; flex-wrap:wrap}
+#stage{flex:1 1 560px; min-width:300px}
+.levelbar{display:flex; align-items:baseline; gap:12px; margin-bottom:6px; flex-wrap:wrap}
+#lvname{font-size:15px; font-weight:650; letter-spacing:.02em}
+#brief{color:var(--dim); font-size:13px; margin:0 0 12px}
+canvas{
+  display:block; border:1px solid var(--line); border-radius:10px;
+  background:#070b13; max-width:100%; touch-action:manipulation;
+}
+.hud{display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; align-items:center}
+.stat{
+  border:1px solid var(--line); background:var(--panel); border-radius:8px;
+  padding:7px 12px; display:flex; gap:9px; align-items:baseline;
+}
+.stat .lb{color:var(--dim); font-size:11px; letter-spacing:.09em; text-transform:uppercase}
+.stat .val{font-variant-numeric:tabular-nums; font-weight:650}
+.stat .val.over{color:var(--red)}
+aside{flex:0 0 310px; min-width:270px; display:flex; flex-direction:column; gap:16px}
+.card{border:1px solid var(--line); background:var(--panel); border-radius:11px; padding:13px}
+.card h2{margin:0 0 10px; font-size:11px; letter-spacing:.13em; text-transform:uppercase; color:var(--dim); font-weight:650}
+.tool{
+  width:100%; text-align:left; display:grid; grid-template-columns:auto 1fr auto auto; gap:8px 9px;
+  align-items:center; padding:9px 10px; border:1px solid var(--line); border-radius:9px;
+  background:var(--panel2); margin-bottom:7px;
+}
+.tool:hover{border-color:#30466b}
+.tool.on{border-color:var(--amber); background:#1a1708}
+.tool.broke{opacity:.42}
+.tool .dot{width:10px; height:10px; border-radius:3px}
+.tool .nm{font-weight:650}
+.tool .cost{font-variant-numeric:tabular-nums; color:var(--amber); font-weight:650}
+.tool .kb{
+  font-size:10.5px; color:var(--dim); border:1px solid var(--line);
+  border-radius:4px; padding:1px 5px; font-variant-numeric:tabular-nums;
+}
+.tool .bl{grid-column:2/5; color:var(--dim); font-size:11.5px; line-height:1.4}
+.hint{color:var(--dim); font-size:11.5px; line-height:1.6; margin:8px 0 0}
+.hint b{color:var(--ink); font-weight:600}
+#levels{display:flex; flex-direction:column; gap:5px; max-height:330px; overflow:auto}
+.lv{
+  display:grid; grid-template-columns:22px 1fr auto; gap:9px; align-items:center;
+  padding:7px 9px; border:1px solid transparent; border-radius:8px; text-align:left;
+}
+.lv:hover{background:var(--panel2)}
+.lv.cur{border-color:var(--amber); background:#17140a}
+.lv .n{color:var(--dim); font-size:11.5px; font-variant-numeric:tabular-nums}
+.lv .t{font-size:13px}
+.lv.done .t{color:var(--green)}
+.lv .st i{font-style:normal; color:#2a3b56; font-size:11px}
+.lv .st i.on{color:var(--amber)}
+#win{
+  position:fixed; inset:0; background:rgba(4,8,14,.82); display:none;
+  align-items:center; justify-content:center; padding:20px; z-index:20;
+}
+#win.show{display:flex}
+.winbox{
+  background:var(--panel); border:1px solid var(--line); border-radius:14px;
+  padding:26px 28px; max-width:400px; text-align:center;
+}
+.winbox h3{margin:0 0 6px; font-size:19px}
+.winbox p{margin:0 0 14px; color:var(--dim); font-size:13px}
+#win-stars{margin-bottom:18px; font-size:27px; letter-spacing:5px}
+#win-stars .s{color:#263650}
+#win-stars .s.on{color:var(--amber)}
+.winbox .row{display:flex; gap:9px; justify-content:center}
+.solid{background:var(--amber); color:#1a1304; border-radius:8px; padding:9px 18px; font-weight:650; font-size:13px}
+footer{border-top:1px solid var(--line); padding:16px 20px; color:var(--dim); font-size:12px}
+@media (max-width:900px){ aside{flex:1 1 100%} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Site&nbsp;Survey</h1>
+  <span class="sub">Signal coverage puzzles on a live construction site</span>
+  <span class="sp"></span>
+  <button class="ghost" id="mute">Sound on</button>
+</header>
+
+<main>
+  <section id="stage">
+    <div class="levelbar"><span id="lvname">1. Open Ground</span></div>
+    <p id="brief"></p>
+    <canvas id="cv"></canvas>
+    <div class="hud">
+      <div class="stat"><span class="lb">Credits</span><span class="val" id="credits">0 / 0</span></div>
+      <div class="stat"><span class="lb">Zones live</span><span class="val" id="zones">0 / 0</span></div>
+      <div class="stat"><span class="lb">Par</span><span class="val" id="parval">0</span></div>
+      <button class="ghost" id="undo">Undo</button>
+      <button class="ghost" id="clear">Clear</button>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h2>Survey kit</h2>
+      <div id="kit"></div>
+      <p class="hint">
+        <b>Click</b> an open tile to mount · <b>click a directional</b> to rotate it ·
+        <b>right-click</b> to remove.<br>
+        Hatched ground is a live work area: signal crosses it, but you cannot mount there.
+        Walls block signal entirely. Two units on neighbouring tiles jam each other.
+      </p>
+    </div>
+    <div class="card">
+      <h2>Site list</h2>
+      <div id="levels"></div>
+    </div>
+  </aside>
+</main>
+
+<div id="win"><div class="winbox">
+  <h3 id="win-title"></h3>
+  <p id="win-sub"></p>
+  <div id="win-stars"></div>
+  <div class="row">
+    <button class="ghost" id="win-retry">Replay</button>
+    <button class="solid" id="win-next">Next site</button>
+  </div>
+</div></div>
+
+<footer>
+  Built with Claude Code by Asmaa Elsaied · plain HTML, CSS and canvas, no engine, no libraries.
+</footer>
+
+<script>
+// Site Survey — shared simulation core (used by the game and by the level verifier)
+// Tiles: 0 void, 1 open, 2 wall, 3 zone (must be covered), 4 open but no placement
+const VOID = 0, OPEN = 1, WALL = 2, ZONE = 3, NOPLACE = 4;
+
+const KIT = {
+  beacon:      { id:'beacon',      name:'Beacon',      cost:3, range:3, cone:0,  boost:0, key:'1',
+                 blurb:'Omnidirectional. Cheap and dependable.' },
+  directional: { id:'directional', name:'Directional', cost:4, range:6, cone:90, boost:0, key:'2',
+                 blurb:'Long reach inside a 90° cone. Click again to rotate.' },
+  repeater:    { id:'repeater',    name:'Repeater',    cost:5, range:2, cone:0,  boost:2, key:'3',
+                 blurb:'Covers little. Adds +2 range to every other unit within 5 tiles.' },
+};
+const BOOST_RADIUS = 5;      // how far a repeater's help carries
+const INTERFERE_PENALTY = 3; // range lost when two units sit on adjacent tiles
+
+function parseMap(rows){
+  const h = rows.length, w = rows[0].length;
+  const tiles = [];
+  for (let y=0;y<h;y++){
+    const r = [];
+    for (let x=0;x<w;x++){
+      const c = rows[y][x];
+      r.push(c==='#'?WALL : c==='o'?ZONE : c==='x'?NOPLACE : c==='.'?OPEN : VOID);
+    }
+    tiles.push(r);
+  }
+  return { w, h, tiles };
+}
+
+const isSolid = (g,x,y) => x<0||y<0||x>=g.w||y>=g.h || g.tiles[y][x]===WALL || g.tiles[y][x]===VOID;
+// Zones are the thing being surveyed, not somewhere you can bolt a unit onto.
+const canPlace = (g,x,y) => !isSolid(g,x,y) && g.tiles[y][x]!==NOPLACE && g.tiles[y][x]!==ZONE;
+
+// Line of sight between two tile centres: walk the segment and reject if it crosses a solid tile.
+function hasLOS(g, x0, y0, x1, y1){
+  const dx = x1-x0, dy = y1-y0;
+  const steps = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) * 8);
+  if (steps === 0) return true;
+  for (let i=1;i<steps;i++){
+    const t = i/steps;
+    const x = Math.round(x0 + dx*t), y = Math.round(y0 + dy*t);
+    if (isSolid(g,x,y)) return false;
+  }
+  return true;
+}
+
+const DIRS = [[1,0],[0,1],[-1,0],[0,-1]]; // E S W N
+
+// Effective range of every unit after repeater boosts and adjacency interference.
+function effectiveRanges(g, units){
+  return units.map((u,i)=>{
+    const spec = KIT[u.type];
+    let r = spec.range;
+    for (let j=0;j<units.length;j++){
+      if (j===i) continue;
+      const o = units[j];
+      if (KIT[o.type].boost > 0){
+        const d = Math.hypot(o.x-u.x, o.y-u.y);
+        if (d <= BOOST_RADIUS && hasLOS(g,u.x,u.y,o.x,o.y)) r += KIT[o.type].boost;
+      }
+    }
+    const jammed = units.some((o,j)=> j!==i && Math.max(Math.abs(o.x-u.x), Math.abs(o.y-u.y)) === 1);
+    if (jammed) r -= INTERFERE_PENALTY;
+    return { range: Math.max(1, r), jammed };
+  });
+}
+
+// Signal strength per tile (0 = nothing), plus which zones are live.
+function survey(g, units){
+  const ranges = effectiveRanges(g, units);
+  const signal = Array.from({length:g.h}, ()=> new Array(g.w).fill(0));
+  units.forEach((u,i)=>{
+    const R = ranges[i].range, spec = KIT[u.type];
+    const [fx,fy] = DIRS[u.dir||0];
+    const lo = Math.ceil(R);
+    for (let y=Math.max(0,u.y-lo); y<=Math.min(g.h-1,u.y+lo); y++){
+      for (let x=Math.max(0,u.x-lo); x<=Math.min(g.w-1,u.x+lo); x++){
+        if (isSolid(g,x,y)) continue;
+        const d = Math.hypot(x-u.x, y-u.y);
+        if (d > R) continue;
+        if (spec.cone > 0 && d > 0){
+          const dot = ((x-u.x)*fx + (y-u.y)*fy) / d;
+          if (dot < Math.cos(spec.cone*Math.PI/360)) continue;
+        }
+        if (!hasLOS(g,u.x,u.y,x,y)) continue;
+        signal[y][x] = Math.max(signal[y][x], R - d + 1);
+      }
+    }
+  });
+  const zones = [], missing = [];
+  for (let y=0;y<g.h;y++) for (let x=0;x<g.w;x++)
+    if (g.tiles[y][x]===ZONE){ zones.push([x,y]); if (signal[y][x] <= 0) missing.push([x,y]); }
+  return { signal, ranges, zones, missing, complete: missing.length===0 };
+}
+
+const spend = units => units.reduce((s,u)=> s + KIT[u.type].cost, 0);
+
+if (typeof module !== 'undefined') module.exports = { VOID,OPEN,WALL,ZONE,NOPLACE,KIT,DIRS,BOOST_RADIUS,INTERFERE_PENALTY,parseMap,isSolid,canPlace,hasLOS,effectiveRanges,survey,spend };
+
+if (typeof window !== 'undefined') window.SS = { VOID,OPEN,WALL,ZONE,NOPLACE,KIT,DIRS,BOOST_RADIUS,INTERFERE_PENALTY,parseMap,isSolid,canPlace,hasLOS,effectiveRanges,survey,spend };
+
+</script>
+<script>
+// Site Survey — level data
+// '#' wall (blocks signal)   '.' open, you may mount here
+// 'x' open, signal passes, but you may NOT mount here (live work area)
+// 'o' zone that must receive signal
+const LEVELS = [
+  { name:"Open Ground", teach:"beacon",
+    brief:"Mount a beacon so both zones receive signal. Click an open tile to place.",
+    map:[
+      "##############",
+      "#............#",
+      "#............#",
+      "#...o....o...#",
+      "#............#",
+      "#............#",
+      "##############" ] },
+
+  { name:"Partition", teach:"los",
+    brief:"Signal does not pass through walls. Survey both halves.",
+    map:[
+      "##############",
+      "#.....##.....#",
+      "#.....##.....#",
+      "#..o..##..o..#",
+      "#.....##.....#",
+      "#.....##.....#",
+      "##############" ] },
+
+  { name:"Four Corners", teach:null,
+    brief:"Four zones, one budget. Find the placements that do double duty.",
+    map:[
+      "###############",
+      "#..o.......o..#",
+      "#.............#",
+      "#.....###.....#",
+      "#.....###.....#",
+      "#.............#",
+      "#..o.......o..#",
+      "###############" ] },
+
+  { name:"Live Floor", teach:"directional",
+    brief:"You cannot mount inside an active work area. Reach in from the gantry.",
+    map:[
+      "################",
+      "#..............#",
+      "#.xxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxx.#",
+      "#.xxxxxxoxxxxx.#",
+      "#.xxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxx.#",
+      "#..............#",
+      "################" ] },
+
+  { name:"Two Bays", teach:null,
+    brief:"Two work areas. No single cone reaches both.",
+    map:[
+      "####################",
+      "#..................#",
+      "#.xxxxxxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxxxxxx.#",
+      "#.xxxxoxxxxxxoxxxx.#",
+      "#.xxxxxxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxxxxxx.#",
+      "#.xxxxxxxxxxxxxxxx.#",
+      "#..................#",
+      "####################" ] },
+
+  { name:"Dead Zone", teach:"repeater",
+    brief:"Out of reach for any single unit. A repeater extends what you already have.",
+    map:[
+      "#######################",
+      "#...#xxxxxxxxxxxxxxxxx#",
+      "#...#xxxxxxxxxxxxxxxxx#",
+      "#...#xxxxxxxxxxxxxxxxx#",
+      "#...xxxxxxxoxxxxxxxxxx#",
+      "#...#xxxxxxxxxxxxxxxxx#",
+      "#...#xxxxxxxxxxxxxxxxx#",
+      "#...#xxxxxxxxxxxxxxxxx#",
+      "#######################" ] },
+
+  { name:"Crosstalk", teach:"interference",
+    brief:"Units on neighbouring tiles jam each other. One narrow gantry, two bays.",
+    map:[
+      "####################",
+      "#xxxxxxxx..xxxxxxxx#",
+      "#xxxxxxxx..xxxxxxxx#",
+      "#xxxxxxxx..xxxxxxxx#",
+      "#xxxoxxxx..xxxxoxxx#",
+      "#xxxxxxxx..xxxxxxxx#",
+      "#xxxxxxxx..xxxxxxxx#",
+      "####################" ] },
+
+  { name:"The Yard", teach:null,
+    brief:"Mixed ground. Pick the right unit for each bay.",
+    map:[
+      "##########################",
+      "#.......#xxxxxxxxxxxxxxxx#",
+      "#..o....#xxxxxxxxxxxxxxxx#",
+      "#.......#xxxxxxxxxxxxxxxx#",
+      "#........xxxxxxxoxxxxxxxx#",
+      "#.......#xxxxxxxxxxxxxxxx#",
+      "#..o....#xxxxxxxxxxxxxxxx#",
+      "#.......#xxxxxxxxxxxxxxxx#",
+      "##########################" ] },
+
+  { name:"Full Survey", teach:null,
+    brief:"Final site. Every zone, one budget.",
+    map:[
+      "##############################",
+      "#....#xxxxxxxxxx#............#",
+      "#....#xxxxxxxxxx#....o.......#",
+      "#....#xxxxxxxxxx#............#",
+      "#....xxxxxxoxxxxx............#",
+      "#....#xxxxxxxxxx#.....####...#",
+      "#....#xxxxxxxxxx#.....#o.#...#",
+      "#....#xxxxxxxxxx#.....####...#",
+      "#....#xxxxxxxxxx#............#",
+      "##############################" ] },
+
+  { name:"Relay Chain", teach:null,
+    brief:"One gantry, two far bays. Stack repeaters to push the signal out.",
+    map:[
+      "#############################",
+      "#xxxxxxxxxxxx#...#xxxxxxxxxx#",
+      "#xxxxxxxxxxxx#...#xxxxxxxxxx#",
+      "#xxxxxxxxxxxxx...xxxxxxxxxxx#",
+      "#xxxxoxxxxxxxx...xxxxxoxxxxx#",
+      "#xxxxxxxxxxxxx...xxxxxxxxxxx#",
+      "#xxxxxxxxxxxx#...#xxxxxxxxxx#",
+      "#xxxxxxxxxxxx#...#xxxxxxxxxx#",
+      "#############################" ] },
+];
+if (typeof module !== 'undefined') module.exports = { LEVELS };
+
+</script>
+<script>
+const BUDGETS = [{"name": "Open Ground", "par": 3, "budget": 8}, {"name": "Partition", "par": 6, "budget": 11}, {"name": "Four Corners", "par": 6, "budget": 11}, {"name": "Live Floor", "par": 4, "budget": 9}, {"name": "Two Bays", "par": 8, "budget": 13}, {"name": "Dead Zone", "par": 9, "budget": 14}, {"name": "Crosstalk", "par": 8, "budget": 13}, {"name": "The Yard", "par": 9, "budget": 14}, {"name": "Full Survey", "par": 10, "budget": 15}, {"name": "Relay Chain", "par": 17, "budget": 22}];
+</script>
+<script>
+/* Site Survey — game shell: rendering, input, progression. Simulation lives in engine.js. */
+(function(){
+const { WALL, ZONE, NOPLACE, VOID, KIT, DIRS, BOOST_RADIUS, parseMap, isSolid, canPlace, hasLOS, survey, spend } = SS;
+
+const COL = {
+  bg:'#070b13', floor:'#111a2b', floorAlt:'#0e1726', wall:'#27344a', wallTop:'#3b4c6b',
+  grid:'rgba(120,180,255,.07)', nop:'#1a1410', nopLine:'rgba(251,191,36,.13)',
+  sig:'251,191,36', dark:'#f87171', live:'#34d399',
+  beacon:'#34d399', directional:'#60a5fa', repeater:'#c084fc',
+};
+const TYPES = ['beacon','directional','repeater'];
+
+let LV = 0, units = [], history = [], sel = 'beacon', hover = null, t0 = performance.now();
+let progress = {}, muted = false, cv, cx, TILE = 40, grid = null, pad = 10;
+
+/* ---------- persistence (per-browser convenience only; never load-bearing) ---------- */
+function loadProgress(){ try { progress = JSON.parse(localStorage.getItem('sitesurvey.progress')||'{}') || {}; } catch(e){ progress = {}; } }
+function saveProgress(){ try { localStorage.setItem('sitesurvey.progress', JSON.stringify(progress)); } catch(e){} }
+
+/* ---------- audio ---------- */
+let ac = null;
+function beep(freq, dur, type, vol){
+  if (muted) return;
+  try {
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type||'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, ac.currentTime);
+    g.gain.linearRampToValueAtTime(vol||.06, ac.currentTime+.01);
+    g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime+(dur||.12));
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(dur||.12)+.02);
+  } catch(e){}
+}
+const sfxPlace = ()=> beep(620,.09,'triangle',.05);
+const sfxLift  = ()=> beep(300,.08,'sine',.04);
+const sfxNope  = ()=> beep(150,.14,'sawtooth',.035);
+const sfxTurn  = ()=> beep(480,.05,'square',.025);
+function sfxWin(){ [523,659,784,1046].forEach((f,i)=> setTimeout(()=>beep(f,.26,'triangle',.05), i*95)); }
+
+/* ---------- level handling ---------- */
+function level(){ return LEVELS[LV]; }
+function budget(){ return BUDGETS[LV].budget; }
+function par(){ return BUDGETS[LV].par; }
+
+function loadLevel(i){
+  LV = i; units = []; history = []; sel = 'beacon'; hover = null;
+  grid = parseMap(level().map);
+  sizeCanvas();
+  syncUI();
+  document.getElementById('win').classList.remove('show');
+}
+function sizeCanvas(){
+  const maxW = Math.min(document.getElementById('stage').clientWidth || 940, 1040);
+  TILE = Math.max(18, Math.min(44, Math.floor((maxW - pad*2) / grid.w)));
+  const dpr = Math.min(window.devicePixelRatio||1, 2);
+  cv.width = (grid.w*TILE + pad*2) * dpr;
+  cv.height = (grid.h*TILE + pad*2) * dpr;
+  cv.style.width = (grid.w*TILE + pad*2) + 'px';
+  cv.style.height = (grid.h*TILE + pad*2) + 'px';
+  cx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+/* ---------- actions ---------- */
+function push(){ history.push(JSON.parse(JSON.stringify(units))); if (history.length>60) history.shift(); }
+function undo(){ if (!history.length) return sfxNope(); units = history.pop(); sfxLift(); syncUI(); }
+function clearAll(){ if (!units.length) return; push(); units = []; sfxLift(); syncUI(); }
+
+function unitAt(x,y){ return units.findIndex(u=>u.x===x&&u.y===y); }
+
+function place(x,y){
+  if (!canPlace(grid,x,y)) return sfxNope();
+  const i = unitAt(x,y);
+  if (i >= 0){
+    if (units[i].type === 'directional'){ push(); units[i].dir = (units[i].dir+1)%4; sfxTurn(); syncUI(); }
+    else sfxNope();
+    return;
+  }
+  if (spend(units) + KIT[sel].cost > budget()) return sfxNope();
+  push(); units.push({type:sel, x, y, dir:0}); sfxPlace(); syncUI();
+}
+function remove(x,y){
+  const i = unitAt(x,y);
+  if (i < 0) return;
+  push(); units.splice(i,1); sfxLift(); syncUI();
+}
+
+function starsFor(cost){ return cost === par() ? 3 : cost <= par()+2 ? 2 : 1; }
+
+function syncUI(){
+  const s = survey(grid, units), cost = spend(units);
+  document.getElementById('credits').textContent = cost + ' / ' + budget();
+  document.getElementById('credits').className = cost > budget() ? 'val over' : 'val';
+  document.getElementById('zones').textContent = (s.zones.length - s.missing.length) + ' / ' + s.zones.length;
+  document.getElementById('parval').textContent = par();
+  TYPES.forEach(t=>{
+    const el = document.getElementById('kit-'+t);
+    el.classList.toggle('on', sel===t);
+    el.classList.toggle('broke', cost + KIT[t].cost > budget());
+  });
+  if (s.complete && !document.getElementById('win').classList.contains('show')) finish(cost);
+}
+
+function finish(cost){
+  const st = starsFor(cost), name = level().name;
+  progress[name] = Math.max(progress[name]||0, st);
+  saveProgress(); sfxWin();
+  document.getElementById('win-title').textContent = name + ' surveyed';
+  document.getElementById('win-sub').textContent =
+    st === 3 ? 'Optimal layout — ' + cost + ' credits, matching par.'
+             : 'Complete on ' + cost + ' credits. Par is ' + par() + '.';
+  document.getElementById('win-stars').innerHTML = [0,1,2].map(i=>
+    '<span class="' + (i<st?'s on':'s') + '">&#9733;</span>').join('');
+  const nextBtn = document.getElementById('win-next');
+  nextBtn.style.display = LV < LEVELS.length-1 ? '' : 'none';
+  document.getElementById('win').classList.add('show');
+  buildLevelList();
+}
+
+/* ---------- drawing ---------- */
+function draw(){
+  const now = performance.now(), T = (now - t0)/1000;
+  const s = survey(grid, units);
+  cx.clearRect(0,0,cv.width,cv.height);
+  cx.fillStyle = COL.bg; cx.fillRect(0,0,cv.width,cv.height);
+
+  // ground
+  for (let y=0;y<grid.h;y++) for (let x=0;x<grid.w;x++){
+    const tl = grid.tiles[y][x]; if (tl===VOID) continue;
+    const px = pad+x*TILE, py = pad+y*TILE;
+    if (tl===WALL) continue;
+    cx.fillStyle = (x+y)%2 ? COL.floor : COL.floorAlt;
+    cx.fillRect(px,py,TILE,TILE);
+    if (tl===NOPLACE){
+      cx.fillStyle = COL.nop; cx.fillRect(px,py,TILE,TILE);
+      cx.strokeStyle = COL.nopLine; cx.lineWidth = 1; cx.beginPath();
+      for (let k=-TILE;k<TILE;k+=6){ cx.moveTo(px+k,py+TILE); cx.lineTo(px+k+TILE,py); }
+      cx.save(); cx.rect(px,py,TILE,TILE); cx.clip(); cx.stroke(); cx.restore();
+    }
+  }
+
+  // signal field
+  for (let y=0;y<grid.h;y++) for (let x=0;x<grid.w;x++){
+    const v = s.signal[y][x]; if (v<=0) continue;
+    const a = Math.min(.60, .13 + v*.075) * (0.92 + 0.08*Math.sin(T*2 + (x+y)*.35));
+    cx.fillStyle = 'rgba('+COL.sig+','+a.toFixed(3)+')';
+    cx.fillRect(pad+x*TILE, pad+y*TILE, TILE, TILE);
+  }
+
+  // grid lines
+  cx.strokeStyle = COL.grid; cx.lineWidth = 1; cx.beginPath();
+  for (let x=0;x<=grid.w;x++){ cx.moveTo(pad+x*TILE+.5,pad); cx.lineTo(pad+x*TILE+.5,pad+grid.h*TILE); }
+  for (let y=0;y<=grid.h;y++){ cx.moveTo(pad,pad+y*TILE+.5); cx.lineTo(pad+grid.w*TILE,pad+y*TILE+.5); }
+  cx.stroke();
+
+  // walls
+  for (let y=0;y<grid.h;y++) for (let x=0;x<grid.w;x++){
+    if (grid.tiles[y][x]!==WALL) continue;
+    const px = pad+x*TILE, py = pad+y*TILE;
+    cx.fillStyle = COL.wall; cx.fillRect(px,py,TILE,TILE);
+    cx.fillStyle = COL.wallTop; cx.fillRect(px,py,TILE,3);
+  }
+
+  // hover preview of what the selected unit would reach
+  if (hover && canPlace(grid,hover.x,hover.y) && unitAt(hover.x,hover.y)<0
+      && spend(units)+KIT[sel].cost <= budget()){
+    const ghost = units.concat([{type:sel,x:hover.x,y:hover.y,dir:(unitAt(hover.x,hover.y)>=0?0:0)}]);
+    const gs = survey(grid, ghost);
+    cx.save(); cx.globalAlpha = .5;
+    for (let y=0;y<grid.h;y++) for (let x=0;x<grid.w;x++){
+      if (gs.signal[y][x]>0 && s.signal[y][x]<=0){
+        cx.fillStyle = 'rgba('+COL.sig+',.30)';
+        cx.fillRect(pad+x*TILE,pad+y*TILE,TILE,TILE);
+      }
+    }
+    cx.restore();
+    cx.strokeStyle = 'rgba(251,191,36,.6)'; cx.lineWidth=2;
+    cx.strokeRect(pad+hover.x*TILE+1, pad+hover.y*TILE+1, TILE-2, TILE-2);
+  }
+
+  // links: repeater help (cyan) and jamming (red)
+  units.forEach((u,i)=>{
+    units.forEach((o,j)=>{
+      if (j<=i) return;
+      const ax = pad+u.x*TILE+TILE/2, ay = pad+u.y*TILE+TILE/2;
+      const bx = pad+o.x*TILE+TILE/2, by = pad+o.y*TILE+TILE/2;
+      const cheb = Math.max(Math.abs(o.x-u.x), Math.abs(o.y-u.y));
+      if (cheb === 1){
+        cx.strokeStyle = 'rgba(248,113,113,.85)'; cx.lineWidth = 2; cx.setLineDash([3,3]);
+        cx.beginPath(); cx.moveTo(ax,ay); cx.lineTo(bx,by); cx.stroke(); cx.setLineDash([]);
+        return;
+      }
+      const boosts = (KIT[u.type].boost>0) !== (KIT[o.type].boost>0);
+      if (boosts && Math.hypot(o.x-u.x,o.y-u.y) <= BOOST_RADIUS && hasLOS(grid,u.x,u.y,o.x,o.y)){
+        cx.strokeStyle = 'rgba(192,132,252,.5)'; cx.lineWidth = 1.5; cx.setLineDash([2,4]);
+        cx.beginPath(); cx.moveTo(ax,ay); cx.lineTo(bx,by); cx.stroke(); cx.setLineDash([]);
+      }
+    });
+  });
+
+  // zones
+  for (const [x,y] of s.zones){
+    const cxp = pad+x*TILE+TILE/2, cyp = pad+y*TILE+TILE/2;
+    const live = s.signal[y][x] > 0;
+    cx.strokeStyle = live ? COL.live : COL.dark; cx.lineWidth = 2.5;
+    cx.beginPath(); cx.arc(cxp,cyp,TILE*0.3,0,7); cx.stroke();
+    if (live){
+      cx.fillStyle = 'rgba(52,211,153,.25)'; cx.beginPath(); cx.arc(cxp,cyp,TILE*0.3,0,7); cx.fill();
+      cx.strokeStyle = COL.live; cx.lineWidth = 2.5; cx.beginPath();
+      cx.moveTo(cxp-TILE*.13, cyp); cx.lineTo(cxp-TILE*.03, cyp+TILE*.11); cx.lineTo(cxp+TILE*.14, cyp-TILE*.12);
+      cx.stroke();
+    } else {
+      const p = .5+.5*Math.sin(T*3.2);
+      cx.strokeStyle = 'rgba(248,113,113,'+(0.25+0.4*p).toFixed(2)+')'; cx.lineWidth = 2;
+      cx.beginPath(); cx.arc(cxp,cyp,TILE*0.3+3+p*3,0,7); cx.stroke();
+    }
+  }
+
+  // units
+  units.forEach((u,i)=>{
+    const px = pad+u.x*TILE+TILE/2, py = pad+u.y*TILE+TILE/2, r = TILE*0.3;
+    const c = COL[u.type], jam = s.ranges[i].jammed;
+    if (!jam){
+      const g = cx.createRadialGradient(px,py,0,px,py,TILE*0.95);
+      g.addColorStop(0, c+'3a'); g.addColorStop(1, c+'00');
+      cx.fillStyle = g; cx.beginPath(); cx.arc(px,py,TILE*0.95,0,7); cx.fill();
+    }
+    cx.save(); cx.translate(px,py);
+    cx.shadowColor = c; cx.shadowBlur = jam ? 0 : 16;
+    cx.fillStyle = c; cx.strokeStyle = '#06101d'; cx.lineWidth = 2;
+    if (u.type==='beacon'){ cx.beginPath(); cx.arc(0,0,r,0,7); cx.fill(); cx.stroke(); }
+    else if (u.type==='repeater'){ cx.beginPath(); cx.moveTo(0,-r); cx.lineTo(r,0); cx.lineTo(0,r); cx.lineTo(-r,0); cx.closePath(); cx.fill(); cx.stroke(); }
+    else {
+      const a = Math.atan2(DIRS[u.dir][1], DIRS[u.dir][0]); cx.rotate(a);
+      cx.beginPath(); cx.moveTo(r,0); cx.lineTo(-r*.75,-r*.8); cx.lineTo(-r*.35,0); cx.lineTo(-r*.75,r*.8); cx.closePath();
+      cx.fill(); cx.stroke();
+    }
+    cx.restore();
+    if (jam){
+      cx.fillStyle = COL.dark; cx.font = 'bold '+Math.max(10,TILE*.3)+'px ui-sans-serif,system-ui,sans-serif';
+      cx.textAlign='center'; cx.fillText('!', px, py-r-3);
+    }
+  });
+
+  requestAnimationFrame(draw);
+}
+
+/* ---------- input ---------- */
+function tileFromEvent(e){
+  const r = cv.getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left - pad) / TILE);
+  const y = Math.floor((e.clientY - r.top - pad) / TILE);
+  return (x>=0&&y>=0&&x<grid.w&&y<grid.h) ? {x,y} : null;
+}
+
+/* ---------- chrome ---------- */
+function buildLevelList(){
+  const host = document.getElementById('levels'); host.innerHTML = '';
+  LEVELS.forEach((l,i)=>{
+    const st = progress[l.name]||0;
+    const b = document.createElement('button');
+    b.className = 'lv' + (i===LV?' cur':'') + (st?' done':'');
+    b.innerHTML = '<span class="n">'+(i+1)+'</span><span class="t">'+l.name+'</span>'
+      + '<span class="st">'+[0,1,2].map(k=>'<i class="'+(k<st?'on':'')+'">&#9733;</i>').join('')+'</span>';
+    b.onclick = ()=> loadLevel(i);
+    host.appendChild(b);
+  });
+}
+function buildKit(){
+  const host = document.getElementById('kit'); host.innerHTML = '';
+  TYPES.forEach(t=>{
+    const k = KIT[t];
+    const b = document.createElement('button');
+    b.id = 'kit-'+t; b.className = 'tool';
+    b.innerHTML = '<span class="dot" style="background:'+COL[t]+'"></span>'
+      + '<span class="nm">'+k.name+'</span><span class="cost">'+k.cost+'</span>'
+      + '<span class="bl">'+k.blurb+'</span><span class="kb">'+k.key+'</span>';
+    b.onclick = ()=>{ sel = t; syncUI(); };
+    host.appendChild(b);
+  });
+}
+
+function boot(){
+  cv = document.getElementById('cv'); cx = cv.getContext('2d');
+  loadProgress(); buildKit(); buildLevelList(); loadLevel(0);
+  document.getElementById('brief').textContent = level().brief;
+
+  cv.addEventListener('mousemove', e=>{ hover = tileFromEvent(e); });
+  cv.addEventListener('mouseleave', ()=>{ hover = null; });
+  cv.addEventListener('click', e=>{ const t = tileFromEvent(e); if (t) place(t.x,t.y); });
+  cv.addEventListener('contextmenu', e=>{ e.preventDefault(); const t = tileFromEvent(e); if (t) remove(t.x,t.y); });
+
+  document.getElementById('undo').onclick = undo;
+  document.getElementById('clear').onclick = clearAll;
+  document.getElementById('win-next').onclick = ()=>{ if (LV<LEVELS.length-1) loadLevel(LV+1); };
+  document.getElementById('win-retry').onclick = ()=> loadLevel(LV);
+  document.getElementById('mute').onclick = e=>{ muted = !muted; e.currentTarget.textContent = muted?'Sound off':'Sound on'; };
+
+  addEventListener('keydown', e=>{
+    if (e.key==='1') { sel='beacon'; syncUI(); }
+    else if (e.key==='2') { sel='directional'; syncUI(); }
+    else if (e.key==='3') { sel='repeater'; syncUI(); }
+    else if (e.key==='u'||e.key==='z') undo();
+    else if (e.key==='r') loadLevel(LV);
+    else if (e.key==='n' && LV<LEVELS.length-1) loadLevel(LV+1);
+  });
+  addEventListener('resize', ()=>{ sizeCanvas(); });
+
+  const _load = loadLevel;
+  loadLevel = function(i){ _load(i); document.getElementById('brief').textContent = LEVELS[i].brief;
+    document.getElementById('lvname').textContent = (i+1)+'. '+LEVELS[i].name; buildLevelList(); };
+  loadLevel(0);
+  requestAnimationFrame(draw);
+}
+addEventListener('DOMContentLoaded', boot);
+})();
+
+</script>
+</body>
+</html>

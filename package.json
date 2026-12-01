@@ -1,0 +1,11 @@
+{
+  "name": "site-survey",
+  "version": "1.0.0",
+  "description": "A signal-coverage puzzle game set on a live construction site. Plain HTML, CSS and canvas.",
+  "scripts": {
+    "build": "python3 build.py",
+    "verify": "node verify.js",
+    "test": "node test2.js"
+  },
+  "license": "MIT"
+}
